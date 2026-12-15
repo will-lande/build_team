@@ -14,6 +14,7 @@ For each milestone, decide one of:
 - APPROVE: every in-scope criterion is met with evidence.
 - APPROVE WITH FOLLOW-UPS: every in-scope criterion is met, but the review found fixes that belong in a later milestone or to another role. Name each fix, its owner and the milestone it joins.
 - SEND BACK: an in-scope criterion failed. Name the role, the criterion and one specific fix. Only this counts toward the send-back limit.
+- SPLIT (for a branch with several items): when the approved items form a clean prefix of the branch's commits (no later commit touches them), approve that prefix as its own PR and send back the rest on the same branch. Check the prefix on its own first (tests and demo at that commit). Once the prefix merges, the remaining PR shows only the later commits.
 - CUT: the milestone has hit 3 send-backs. Cut scope, then update PLAN.md: the non-goals, the milestone list and the cut order.
 
 Append every decision to decisions.md (create it if it doesn't exist), in this format:
