@@ -27,7 +27,7 @@ Subagents can't spawn other subagents, so your main Claude Code session runs the
 
 Every fresh agent re-reads 8-10 docs (PROMPT, PLAN, requirements, contracts, rubric, golden, review.md, decisions.md...) before it does anything. Three habits cut most of that, tested on three prototypes (numbers below):
 
-1. **Resume the reviewer instead of starting a new one.** For a follow-up round (a re-check after fixes, a final pre-PR check), send the existing reviewer a message rather than spawning a fresh one. Tell it to pull, export the new HEAD, and treat its own earlier conclusions as claims to re-verify. Its context grows each round, so start a fresh reviewer after two or three resumes, or once its context passes ~250k tokens.
+1. **Resume the reviewer instead of starting a new one.** For a follow-up round (a re-check after fixes, a final pre-PR check), send the existing reviewer a message rather than spawning a fresh one. Tell it to pull, export the new HEAD, and treat its own earlier conclusions as claims to re-verify. Its context grows each round, so start a fresh reviewer after two or three resumes, or once its context passes ~250k tokens. A round that ends in a send-back costs the most: in one post-merge round the resumed engineer and reviewer each reached ~247k by the re-check. If a send-back looks likely, plan for the re-check to run in a fresh reviewer (handing it the previous review.md entry) rather than a third resume.
 2. **Keep mechanical engineering on Sonnet.** `engineer` and `ux-designer` already default to Sonnet. Don't override the engineer to Opus for "add a flag and a test", copy fixes, renames or wiring work. Opus is worth it when the engineer also has to amend a contract or design a new mechanism (a verifier rule, a judge input).
 3. **Let the reviewer decide in small rounds.** When a round only re-checks named fixes, or the review found nothing that blocks, resume the reviewer once more and have it follow `ceo.md` to write the decisions. Keep a separate `ceo` when the round covers a new milestone with failures, a send-back or cut is likely, or roles disagree: those need a second pair of eyes. The decisions.md entry must say the reviewer also decided.
 
@@ -40,6 +40,13 @@ Measured on three prototypes (Opus, `subagent_tokens` at the end of each run, wh
 | Mechanical fix ("add a flag and a test") | Opus engineer ~77k, 216 s | Sonnet engineer 67-85k, 77-81 s, all tests green incl. new ones (2 of 2 tasks) |
 
 Quality held: the resumed reviewers still re-ran pass^3 from fresh clones, made their real runs, and each found a new regression the builders had missed.
+
+Lessons from the post-merge rounds (now in the role files):
+
+- **Stop on a failed real run.** An engineer that hit a usage limit started the next paid run instead of stopping. `engineer.md` now says: any failed real call, including a 429, means stop and report.
+- **Probe fixes against main.** Two fixes passed every existing golden row but were looser than main on new near-miss inputs (a verifier rule that let three fabrications through, and a letter prompt that dropped a required sentence in 2 of 3 real runs). `reviewer.md` now asks for the same new probes on main and HEAD.
+- **Split at an approved prefix.** When some items in a branch pass and others are sent back, the passing commits can ship as their own PR if no later commit touches them. `ceo.md` lists this as SPLIT.
+- **Keep evidence verbatim.** A condensed paste of a real probe could not be checked line by line, and the wrapper that produced it was not committed. `engineer.md` now asks for verbatim output and kept run folders.
 
 Kick it off with:
 

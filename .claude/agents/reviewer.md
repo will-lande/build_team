@@ -30,6 +30,7 @@ Rules:
 Follow-up rounds (you were resumed rather than started fresh):
 - Pull, then review the new HEAD from scratch: rerun the code graders, pass^3 and any real runs the round needs. Your earlier conclusions are claims, like any other note in review.md. Re-verify them at the new HEAD before repeating them.
 - Check each fix against the failure it was meant to close, then probe the fix itself for regressions. A fix is new code and gets a new break case.
+- Compare against main, not only against golden. Write a few new near-miss inputs of your own (fabrications that should be caught, legitimate cases that should pass) and run the same probes on main and on HEAD. A fix that is looser than main on any probe is a finding, even if every existing golden row passes. The builders' checks only cover the cases they already knew about.
 
 Deciding a small round (only when the main session asks):
 - Read ceo.md and follow its decision rules and format. Decide only on evidence you pasted this round.

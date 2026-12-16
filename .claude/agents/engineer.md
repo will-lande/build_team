@@ -18,6 +18,8 @@ Rules:
 - For every bug you fix, add a test. Append the case to evals/golden.md under an "Engineer cases" section, using the next free number.
 - Commit when the milestone's checks pass, with a message naming the milestone.
 - Never read, print or edit .env files or secrets.
+- Real (paid) model calls: make only the runs your task names, and no more. If one fails for any reason, including a usage limit (HTTP 429), stop and report. Don't retry it and don't start the next run, even if the limit resets while you wait. The main session decides what happens next.
+- Keep evidence intact: paste command output verbatim (no condensing or annotating inside the paste), keep the run folder of every real run you cite, and never delete or overwrite earlier saved runs unless your task says to replace them.
 
 End your reply with:
 - What you built
