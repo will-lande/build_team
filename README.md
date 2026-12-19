@@ -1,4 +1,4 @@
-# claude-hackathon-agents
+# build_team
 
 Starter agent team for a Claude Code hackathon: Opus plans, Sonnet builds, Opus judges.
 
