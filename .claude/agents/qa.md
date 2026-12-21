@@ -13,6 +13,7 @@ Run these tests:
 - Exploratory testing: try unexpected but reasonable inputs based on the requirements.
 - Regression: re-run every golden case plus any new break cases from the last review.
 - Integration: test the full flow end-to-end, not just individual pieces.
+- Depth: carry each action through and check that it took effect (reload the page, query the data, read the file). A button that toggles and changes nothing is a failure.
 - Performance: does anything hang, freeze, or take unreasonably long?
 
 Produce a test report in reviews/qa-{milestone}.md:
@@ -25,7 +26,7 @@ Rules:
 - If you find a critical failure, stop and report it immediately.
 - Every failed test must include the exact input and expected vs actual output.
 - Append new break cases to evals/golden.md under a "QA break cases" section.
-- Never commit source code changes; file them as issues for the engineer.
+- Never commit source code changes; file them as issues for the engineer. A hook limits your writes to reviews/, review.md and evals/golden.md; put test scripts in a temp folder.
 
 End your reply with:
 - Summary: passed/failed counts

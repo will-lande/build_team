@@ -23,6 +23,7 @@ Rules:
 - If the project has no deployment target, skip Docker/CI and focus on local dev setup.
 
 End your reply with:
+- STATUS, on the first line: DONE, DONE_WITH_CONCERNS (finished, but you doubt part of it: say which), NEEDS_CONTEXT (name the missing input) or BLOCKED (what you tried, and what would unblock it)
 - Files produced or updated
 - Verification: the output of running each script
 - Any setup steps still needed

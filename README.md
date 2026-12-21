@@ -2,6 +2,16 @@
 
 A full-stack agent team for hackathons and product builds. Opus plans and judges, Sonnet builds and tests, with specialized roles for security, compliance, marketing, QA, and more.
 
+## Quick start
+
+Copy `.claude/` into your project (if you already have a `.claude/settings.json`, merge the two), open Claude Code there, and run:
+
+```
+/build-team <hackathon prompt, rules, judging criteria, deadline>
+```
+
+Run `/build-team` with nothing after it to pick up an interrupted run. The role guard needs `python3` on your PATH.
+
 ## The team (`.claude/agents/`)
 
 ### Planning & Leadership
@@ -9,7 +19,7 @@ A full-stack agent team for hackathons and product builds. Opus plans and judges
 | --- | --- | --- |
 | `pm` | Opus | Spec, acceptance criteria, non-goals, contracts, rubric, golden cases |
 | `ceo` | Opus | Approves, sends back to a named role, or cuts scope after 3 send-backs |
-| `chief-of-staff` | Opus | Decision memos, scope analysis, conflict resolution, status reports |
+| `chief-of-staff` | Opus | Plan review before the build, decision memos, conflict resolution, retrospective after delivery |
 
 ### Build & Design
 | Agent | Model | Job |
@@ -41,29 +51,41 @@ A full-stack agent team for hackathons and product builds. Opus plans and judges
 
 ## The loop
 
-Subagents can't spawn other subagents, so your main Claude Code session runs the loop:
+Your main Claude Code session runs the loop, and [`/build-team`](.claude/skills/build-team/SKILL.md) holds the full procedure. None of the team's agents has the `Agent` tool, so they can't start agents of their own: a reviewer started by a builder would only repeat the real review.
 
 ### Phase 1: Plan
-1. `pm` writes PLAN.md, requirements.md, contracts.md, rubric.md and evals/golden.md.
-2. `chief-of-staff` reviews the plan for scope realism and flags risks.
+1. `pm` writes PLAN.md, requirements.md, contracts.md, rubric.md and evals/golden.md, and tags each milestone `risk: high` or `risk: low`.
+2. `chief-of-staff` challenges the premise, then checks the plan against itself: every pair of milestones or roles that shares a file or an interface.
 
-### Phase 2: Build (parallel)
-3. `engineer` and `ux-designer` build in parallel, each in their own git worktree.
-4. `devops` sets up the project structure, scripts, and CI while they build.
+### Phase 2: Build
+3. For a high-risk milestone, `engineer` first writes down how "done" will be proved (checks/), and `reviewer` tightens that list before any code exists.
+4. `engineer` and `ux-designer` build, in parallel when their files don't overlap, each in their own git worktree.
+5. `devops` sets up the project structure, scripts, and CI while they build.
 
 ### Phase 3: Review (per milestone)
-5. `reviewer` scores the milestone and writes review.md. It never sees the builders' reasoning.
-6. `qa` runs boundary analysis, exploratory testing, and regression.
-7. `ceo` decides per milestone: APPROVE, APPROVE WITH FOLLOW-UPS, SEND BACK -> role, or CUT. Route the work and repeat (max 3 send-backs). In a small round the reviewer can make the decision itself (see "Keeping the loop cheap").
+6. `qa` runs boundary analysis, exploratory testing, and regression (high-risk milestones).
+7. `reviewer` checks that the right thing was built, then scores it, and writes review.md. It never sees the builders' reasoning.
+8. `ceo` decides per milestone: APPROVE, APPROVE WITH FOLLOW-UPS, SEND BACK -> role, SPLIT, or CUT. In a small round the reviewer can make the decision itself (see "Keeping the loop cheap").
+9. Send-backs 1 and 2 go to the same engineer. The third goes to a fresh one on Opus. After that, scope is cut.
 
 ### Phase 4: Board Review (before feature freeze)
-8. Run all five `board-*` agents in parallel, then `ceo` decides what to fix and what to cut.
-9. `security` runs a vulnerability audit. Fix critical findings immediately.
-10. `chief-of-staff` produces a final status report and decision memo.
+10. Run all five `board-*` agents and `security` in parallel, then `ceo` decides what to fix and what to cut. A critical security finding blocks approval.
+11. Each role gets its accepted fixes in one batch, followed by one re-check.
 
 ### Phase 5: Deliver
-11. `tech-writer` produces polished README, USAGE, and CHANGELOG.
-12. `devops` ensures everything runs with one command.
+12. `tech-writer` produces polished README, USAGE, and CHANGELOG.
+13. `devops` ensures everything runs with one command.
+14. `chief-of-staff` runs the retrospective: lessons go to learnings.md, and proposed changes to the agent files come to you.
+
+## What is enforced, not just asked for
+
+Prompts drift over a long run, so `.claude/settings.json` backs up the rules that matter most:
+
+- **Judges can't edit what they judge.** `.claude/hooks/role_guard.py` limits `pm`, `ceo`, `chief-of-staff`, `reviewer`, `qa`, `security` and the board to the files they own, and stops them committing. Builders can't `git add .`, `git commit -a` or force-push. Your own session isn't affected. It catches drift, not intent: a shell redirect still gets through.
+- **An interrupted run picks up where it stopped.** After a resume or compaction, the last lines of progress.md are put back in front of the main session.
+- **Worktrees start from your current branch.** Claude Code branches them from the remote's default branch unless told otherwise, so milestone 2 would be built without milestone 1. They still only contain committed files, so commit the plan before you start builders.
+
+Run `python3 -m unittest discover tests` after changing the guard or adding an agent.
 
 ## Shared files
 
@@ -73,18 +95,21 @@ Subagents can't spawn other subagents, so your main Claude Code session runs the
 | `evals/golden.md` | pm | engineer, qa, and reviewer append in their own sections |
 | `design.md` | ux-designer | read only |
 | `review.md` | shared | append-only, each entry prefixed with `[role]`; never overwrite |
-| `decisions.md` | ceo | read only |
+| `decisions.md` | ceo | read only (the reviewer appends when it decides a small round) |
+| `progress.md` | main session | read only |
+| `checks/{milestone}.md` | engineer drafts, reviewer agrees | read only once agreed |
+| `memos/*.md`, `learnings.md` | chief-of-staff | read only |
 | `logs/review-log.md` | reviewer | read only |
-| `board/*.md` | board agents | read only |
+| `board/{seat}.md` | board agents | read only |
 | `reviews/qa-{milestone}.md` | qa | read only |
-| `reviews/security.md` | security | read only |
+| `board/security.md` | security | read only |
 | `README.md`, `USAGE.md`, `CHANGELOG.md` | tech-writer | read only |
 
 Any agent that finds a shared file missing creates it if it's allowed to write to it; otherwise it carries on and says so.
 
 ## Keeping the loop cheap
 
-Every fresh agent re-reads 8-15 docs before it does anything. Three habits cut most of that, tested on three prototypes (numbers below):
+Every fresh agent re-reads 8-15 docs before it does anything. The first three habits below cut most of that, tested on three prototypes (numbers below):
 
 1. **Resume the reviewer instead of starting a new one.** For a follow-up round (a re-check after fixes, a final pre-PR check), send the existing reviewer a message rather than spawning a fresh one. Tell it to pull, export the new HEAD, and treat its own earlier conclusions as claims to re-verify. Its context grows each round, so start a fresh reviewer after two or three resumes, or once its context passes ~250k tokens. A round that ends in a send-back costs the most: in one post-merge round the resumed engineer and reviewer each reached ~247k by the re-check. If a send-back looks likely, plan for the re-check to run in a fresh reviewer (handing it the previous review.md entry) rather than a third resume.
 
@@ -95,6 +120,10 @@ Every fresh agent re-reads 8-15 docs before it does anything. Three habits cut m
 4. **Run board agents in parallel.** All five board agents are independent — fire them together. Their combined output is worth more than the sum of their parts.
 
 5. **Delegate to chief-of-staff for scope decisions.** When the CEO is about to cut features, have chief-of-staff analyze the impact first. One memo saves three send-backs.
+
+6. **Match the review to the risk.** A low-risk milestone gets the reviewer alone, who also decides if nothing blocks. A high-risk one gets agreed done-checks, QA, the reviewer and a separate CEO. Not measured yet: compare send-backs and tokens on your next build before trusting it.
+
+7. **Pass paths, not pasted text.** Whatever you paste into a dispatch stays in the main session's context for the rest of the run, and the agent has to read it as well.
 
 Measured on three prototypes (Opus, `subagent_tokens` at the end of each run, which is context size rather than billed tokens):
 
@@ -115,7 +144,7 @@ Quality held: the resumed reviewers still re-ran pass^3 from fresh clones, made 
 - **Run QA before the reviewer.** QA catches the obvious boundary failures first; the reviewer then focuses on deeper rubric scoring. This order saves Opus context.
 - **Security finds the real problems.** A pre-freeze security audit on a prototype found an injection vector the reviewer missed. Make it a standard step.
 
-## Kick it off
+## Kick it off without the command
 
 For a hackathon build:
 
@@ -124,3 +153,20 @@ For a hackathon build:
 For a full build with board review:
 
 > Use pm to plan, then run the full loop through board review and tech-writer delivery.
+
+## Where the ideas came from
+
+| Idea | Source |
+| --- | --- |
+| Agreeing "done" before code, a pass line per criterion, originality as a graded criterion, reviewers that don't talk themselves out of failures | Anthropic, [Harness design for long-running application development](https://www.anthropic.com/engineering/harness-design-long-running-apps) |
+| Checking that existing work still runs before building on it, and a progress file for fresh contexts | Anthropic, [Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) |
+| Status codes, the ledger, checking the plan against itself, spec before quality, a fresh stronger engineer when a fix loop stalls, one batch of fixes, cost if wrong | [obra/superpowers](https://github.com/obra/superpowers) (MIT) |
+| Quoting the line behind every finding, "no findings" as a valid result, a high bar for recording lessons | [EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin) (MIT) |
+| Challenging the premise before reviewing the plan, and one command that runs a whole pipeline | [garrytan/gstack](https://github.com/garrytan/gstack) (MIT) |
+| Hooks, worktree base, nesting limits | [Claude Code docs](https://code.claude.com/docs/en/sub-agents) |
+
+Left out on purpose:
+
+- **Re-reviews that only look at the fix** (superpowers). Our full re-checks each found a regression the builders had missed.
+- **Dropping the per-milestone loop** (Anthropic did, once models improved). Worth testing here: remove one role at a time and see whether quality drops.
+- **Agent memory** (`memory:` in the frontmatter). It's separate for each agent and gives judges the Edit tool by default. One shared learnings.md is simpler.
