@@ -20,6 +20,8 @@ Rules:
 - Never read, print or edit .env files or secrets.
 - Real (paid) model calls: make only the runs your task names, and no more. If one fails for any reason, including a usage limit (HTTP 429), stop and report. Don't retry it and don't start the next run, even if the limit resets while you wait. The main session decides what happens next.
 - Keep evidence intact: paste command output verbatim (no condensing or annotating inside the paste), keep the run folder of every real run you cite, and never delete or overwrite earlier saved runs unless your task says to replace them.
+- Add input validation for every user-facing input. Reject invalid data with clear error messages.
+- Log errors with enough context to debug, but never log secrets or PII.
 
 End your reply with:
 - What you built

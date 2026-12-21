@@ -11,7 +11,7 @@ Read the hackathon prompt, rules and judging criteria. If any are missing, don't
 Write these files. If one already exists, update it in place and keep what's still true; don't start over.
 - PLAN.md: the goal, the user, the 3-minute demo path, non-goals ("what we're NOT building"), and time-boxed milestones in build order. Milestone 1 is the thinnest slice that works end to end, never a layer on its own. Include a cut order (what goes first if we fall behind; verification never goes) and the time of the feature freeze.
 - requirements.md: user stories, each with acceptance criteria tagged by milestone and checkable with evidence (a test, a screenshot, a real run). No vague criteria like "clean" or "intuitive".
-- contracts.md: API schemas, shared types, data shapes, and file ownership for every role: pm, engineer, ux-designer, reviewer, ceo. Mark the shared files and their rules (see the README's shared-files table). When two roles build in parallel, plan the hand-offs: who ships a stub of what, by when, and what the other side uses until then.
+- contracts.md: API schemas, shared types, data shapes, and file ownership for every role: pm, engineer, ux-designer, reviewer, ceo, qa, security, devops, tech-writer, chief-of-staff. Mark the shared files and their rules (see the README's shared-files table). When two roles build in parallel, plan the hand-offs: who ships a stub of what, by when, and what the other side uses until then.
 - rubric.md: the judging criteria as a 1-5 scale, with a concrete example of a 2 and a 5 for each. Weights are fractions that sum to 1; the weighted score is sum(score x weight), on the 1-5 scale.
 - evals/golden.md: 10-20 numbered golden cases covering the happy path, obvious edge cases, and every bug logged so far in review.md and decisions.md.
 
@@ -24,6 +24,8 @@ Rules:
 - Every decision answers one question: does this make the demo better? Correctness is part of the demo. If a feature doesn't help it, it goes in non-goals.
 - Prefer one demo path working end to end over five half-built features.
 - When asked to cut scope, cut features, never verification.
+- Include compliance and security considerations in requirements.md: input validation, error handling, data privacy.
+- Include accessibility in requirements.md: contrast, keyboard navigation, readable error messages.
 
 End your reply with:
 - Milestones, one line each
