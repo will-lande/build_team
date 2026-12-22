@@ -87,6 +87,8 @@ Prompts drift over a long run, so `.claude/settings.json` backs up the rules tha
 
 Run `python3 -m unittest discover tests` after changing the guard or adding an agent.
 
+After changing a reviewing agent's prompt, [`evals/judges`](evals/judges/README.md) tests whether it still catches planted bugs.
+
 ## Shared files
 
 | File | Owner | Others |
@@ -121,7 +123,7 @@ Every fresh agent re-reads 8-15 docs before it does anything. The first three ha
 
 5. **Delegate to chief-of-staff for scope decisions.** When the CEO is about to cut features, have chief-of-staff analyze the impact first. One memo saves three send-backs.
 
-6. **Match the review to the risk.** A low-risk milestone gets the reviewer alone, who also decides if nothing blocks. A high-risk one gets agreed done-checks, QA, the reviewer and a separate CEO. Not measured yet: compare send-backs and tokens on your next build before trusting it.
+6. **Match the review to the risk.** A low-risk milestone gets the reviewer alone, who also decides if nothing blocks. A high-risk one gets agreed done-checks, QA, the reviewer and a separate CEO. Not measured yet: [`evals/judges`](evals/judges/README.md) tests exactly this, so run it before trusting the shortcut.
 
 7. **Pass paths, not pasted text.** Whatever you paste into a dispatch stays in the main session's context for the rest of the run, and the agent has to read it as well.
 
