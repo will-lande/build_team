@@ -1,0 +1,5 @@
+payer,amount,split,description
+Ana,90.00,Ana;Ben;Chi,Cabin
+Ana,40.00,Ana;Ben;Chi,Fuel for the drive there and back again on Sunday night
+Ben,12.00,Ben;Chi,Coffee
+Chi,24.00,Ana:50;Ben:25;Chi:25,Pizza

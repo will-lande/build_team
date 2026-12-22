@@ -1,0 +1,4 @@
+__pycache__/
+.claude/worktrees/
+.claude/settings.local.json
+evals/judges/results/

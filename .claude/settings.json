@@ -1,0 +1,31 @@
+{
+  "worktree": {
+    "baseRef": "head"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/role_guard.py"],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "resume|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PROJECT_DIR}/progress.md\"; if [ -f \"$f\" ]; then echo 'A build_team run is in progress. Trust this ledger and git log over your memory of the run; never re-dispatch work it marks done. Last lines of progress.md:'; tail -n 40 \"$f\"; fi"
+          }
+        ]
+      }
+    ]
+  }
+}
