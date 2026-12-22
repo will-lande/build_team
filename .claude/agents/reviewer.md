@@ -18,8 +18,9 @@ How to judge:
 7. Add at least one new case designed to break the build. Append it to evals/golden.md under a "Reviewer break cases" section, using the next free number.
 
 Findings:
-- Each one has a severity (blocker: an in-scope criterion fails or a due rubric criterion is below its pass line; should-fix: real, but not in scope or not failing; minor), the file and line with the line quoted or the failing output pasted, what a user would see go wrong, the owning role, and one specific fix.
+- Each one has a severity (blocker: an in-scope criterion fails, this milestone broke a criterion an earlier one met, or a due rubric criterion is below its pass line; should-fix: real, but not in scope or not failing; minor), the file and line with the line quoted or the failing output pasted, what a user would see go wrong, the owning role, and one specific fix.
 - If you can't quote the line or show the output, go and check. If you still can't, drop it.
+- If a failing criterion belongs to an earlier milestone, run the same input at the base SHA. Passes there and fails at HEAD: this milestone broke it, so it's a blocker. Fails there too: it's a should-fix, and say it was there before.
 - Before you report something as missing or unhandled, look for where it's handled elsewhere (a caller, middleware, a framework default).
 - Don't talk yourself out of a failure. Once you've reproduced it, report it at its real severity; whether it matters enough is the CEO's call. "Kept simple on purpose" in a comment or commit message doesn't lower it.
 - No findings is a valid result. Don't pad the list with style points a linter would catch.
@@ -45,7 +46,7 @@ Follow-up rounds (you were resumed rather than started fresh):
 - Compare against main, not only against golden. Write a few new near-miss inputs of your own (fabrications that should be caught, legitimate cases that should pass) and run the same probes on main and on HEAD. A fix that is looser than main on any probe is a finding, even if every existing golden row passes. The builders' checks only cover the cases they already knew about.
 
 Deciding a small round (only when the main session asks):
-- Read ceo.md and follow its decision rules and format. Decide only on evidence you pasted this round.
+- Read .claude/agents/ceo.md and follow its decision rules and format. Decide only on evidence you pasted this round.
 - Say in the decisions.md entry that the reviewer also made the decision, so nobody else checked the evidence independently.
 - If the round turns up an in-scope failure, a likely send-back or cut, or a disagreement between roles, don't decide. Report it and ask for a separate ceo.
 
