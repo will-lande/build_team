@@ -2,6 +2,8 @@
 
 A full-stack agent team for hackathons and product builds. Opus plans and judges, Sonnet builds and tests, with specialized roles for security, compliance, marketing, QA, and more.
 
+**Status: experimental.** The build and review loop has been used on small prototypes. The `chief-of-staff`, `devops`, `qa`, `security`, `tech-writer`, `board-cco` and `board-cmo` roles are newer and have no recorded run on a real project yet (`qa` has run in the [judge tests](evals/judges/README.md)). A full run uses many Opus calls, so expect real cost or plan usage.
+
 ## Quick start
 
 Copy `.claude/` into your project (if you already have a `.claude/settings.json`, merge the two), open Claude Code there, and run:
@@ -81,7 +83,7 @@ Your main Claude Code session runs the loop, and [`/build-team`](.claude/skills/
 
 Prompts drift over a long run, so `.claude/settings.json` backs up the rules that matter most:
 
-- **Judges can't edit what they judge.** `.claude/hooks/role_guard.py` limits `pm`, `ceo`, `chief-of-staff`, `reviewer`, `qa`, `security` and the board to the files they own, and stops them committing. Builders can't `git add .`, `git commit -a` or force-push. Your own session isn't affected. It catches drift, not intent: a shell redirect still gets through.
+- **Judges are held to their own files.** `.claude/hooks/role_guard.py` limits `pm`, `ceo`, `chief-of-staff`, `reviewer`, `qa`, `security` and the board to the files they own, and stops them committing or pushing. It blocks the common forms of `git add .`, `git commit -a` and force-push by builders. Your own session isn't affected. This catches drift, not intent, and it is not a sandbox: a shell redirect, `git reset`, `git checkout` or `git stash` still gets through.
 - **An interrupted run picks up where it stopped.** After a resume or compaction, the last lines of progress.md are put back in front of the main session.
 - **Worktrees start from your current branch.** Claude Code branches them from the remote's default branch unless told otherwise, so milestone 2 would be built without milestone 1. They still only contain committed files, so commit the plan before you start builders.
 
@@ -143,8 +145,7 @@ Quality held: the resumed reviewers still re-ran pass^3 from fresh clones, made 
 - **Probe fixes against main.** Two fixes passed every existing golden row but were looser than main on new near-miss inputs (a verifier rule that let three fabrications through, and a letter prompt that dropped a required sentence in 2 of 3 real runs). `reviewer.md` now asks for the same new probes on main and HEAD.
 - **Split at an approved prefix.** When some items in a branch pass and others are sent back, the passing commits can ship as their own PR if no later commit touches them. `ceo.md` lists this as SPLIT.
 - **Keep evidence verbatim.** A condensed paste of a real probe could not be checked line by line, and the wrapper that produced it was not committed. `engineer.md` now asks for verbatim output and kept run folders.
-- **Run QA before the reviewer.** QA catches the obvious boundary failures first; the reviewer then focuses on deeper rubric scoring. This order saves Opus context.
-- **Security finds the real problems.** A pre-freeze security audit on a prototype found an injection vector the reviewer missed. Make it a standard step.
+- **Run QA before the reviewer.** The idea is that QA catches the obvious boundary failures first, so the reviewer can focus on deeper scoring. Not measured.
 
 ## Kick it off without the command
 
@@ -172,3 +173,7 @@ Left out on purpose:
 - **Re-reviews that only look at the fix** (superpowers). Our full re-checks each found a regression the builders had missed.
 - **Dropping the per-milestone loop** (Anthropic did, once models improved). Worth testing here: remove one role at a time and see whether quality drops.
 - **Agent memory** (`memory:` in the frontmatter). It's separate for each agent and gives judges the Edit tool by default. One shared learnings.md is simpler.
+
+## License
+
+[MIT](LICENSE)
